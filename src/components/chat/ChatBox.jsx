@@ -26,13 +26,22 @@ const fallbackQuestions = [
 const ChatBox = () => {
   const dispatch = useDispatch();
   const candidate = useSelector((s) => s.candidate);
-  const { chat, answers, questions: persistedQuestions, currentQ: persistedCurrentQ, timers: persistedTimers, interviewCompleted } = candidate;
+  const {
+    chat,
+    answers,
+    questions: persistedQuestions,
+    currentQ: persistedCurrentQ,
+    timers: persistedTimers,
+    interviewCompleted,
+  } = candidate;
 
   const [questions, setQuestionsLocal] = useState(persistedQuestions || []);
   const [currentQ, setCurrentQLocal] = useState(persistedCurrentQ);
   const [answerText, setAnswerText] = useState("");
   const [timeLeft, setTimeLeftLocal] = useState(
-    typeof persistedTimers[persistedCurrentQ] === "number" ? persistedTimers[persistedCurrentQ] : 0
+    typeof persistedTimers[persistedCurrentQ] === "number"
+      ? persistedTimers[persistedCurrentQ]
+      : 0
   );
   const [loadingQs, setLoadingQs] = useState(false);
 
@@ -42,14 +51,18 @@ const ChatBox = () => {
 
   const isProfileComplete = Boolean(candidate.name && candidate.email && candidate.phone);
 
-  // ✅ Sync persisted state
+  // ✅ Sync state
   useEffect(() => {
     setQuestionsLocal(persistedQuestions || []);
     setCurrentQLocal(persistedCurrentQ);
-    setTimeLeftLocal(typeof persistedTimers[persistedCurrentQ] === "number" ? persistedTimers[persistedCurrentQ] : 0);
+    setTimeLeftLocal(
+      typeof persistedTimers[persistedCurrentQ] === "number"
+        ? persistedTimers[persistedCurrentQ]
+        : 0
+    );
   }, [persistedQuestions, persistedCurrentQ, persistedTimers]);
 
-  // ✅ Generate questions once
+  // ✅ Generate questions
   useEffect(() => {
     if (generatedRef.current || !isProfileComplete) return;
     generatedRef.current = true;
@@ -78,7 +91,10 @@ const ChatBox = () => {
     dispatch(setCurrentQ(index));
     setCurrentQLocal(index);
 
-    const initial = typeof persistedTimers[index] === "number" ? persistedTimers[index] : questions[index].time;
+    const initial =
+      typeof persistedTimers[index] === "number"
+        ? persistedTimers[index]
+        : questions[index].time;
     dispatch(setTimeLeft({ questionIndex: index, remainingTime: initial }));
     setTimeLeftLocal(initial);
 
@@ -91,7 +107,8 @@ const ChatBox = () => {
   // ✅ End interview
   const endInterview = () => {
     const scores = answers.map((a) => a.score || 0);
-    const finalScore = scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+    const finalScore =
+      scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
 
     dispatch(
       setFinalResult({
@@ -99,11 +116,16 @@ const ChatBox = () => {
         summary: "Candidate completed the interview. AI evaluation finished.",
       })
     );
-    dispatch(addChatMessage({ sender: "bot", text: `✅ Interview complete! Final Score: ${finalScore}` }));
+    dispatch(
+      addChatMessage({
+        sender: "bot",
+        text: `✅ Interview complete! Final Score: ${finalScore}`,
+      })
+    );
     dispatch(setProgress(100));
   };
 
-  // ✅ Timer handling
+  // ✅ Timer logic
   useEffect(() => {
     if (timerRef.current) clearInterval(timerRef.current);
     if (currentQ === -1 || currentQ === -2 || !questions?.[currentQ]) return;
@@ -193,44 +215,44 @@ const ChatBox = () => {
     }
   };
 
-  // ✅ Show Start button condition
   const showStartButton =
     !candidate.interviewStarted && currentQ === -1 && isProfileComplete && questions.length > 0 && !loadingQs;
 
   // ✅ Completed interview screen
   if (interviewCompleted) {
     return (
-      <div className="p-6 bg-white shadow-xl rounded-2xl flex flex-col items-center gap-4 h-full text-center">
-        <h2 className="text-2xl font-bold">✅ Interview Complete!</h2>
-        <p className="text-lg text-gray-600">
+      <div className="p-4 sm:p-6 bg-white shadow-xl rounded-2xl flex flex-col items-center gap-4 h-full text-center">
+        <h2 className="text-xl sm:text-2xl font-bold">✅ Interview Complete!</h2>
+        <p className="text-base sm:text-lg text-gray-600">
           Final Score: <strong>{candidate.score}</strong>
         </p>
-        <p className="text-gray-500">{candidate.summary}</p>
+        <p className="text-sm sm:text-base text-gray-500">{candidate.summary}</p>
       </div>
     );
   }
 
   return (
-    <div className="p-6 bg-white shadow-xl rounded-2xl flex flex-col gap-4 h-full">
+    <div className="p-4 sm:p-6 bg-white shadow-xl rounded-2xl flex flex-col gap-4 h-full w-full">
       {/* Header */}
       {candidate.interviewStarted && currentQ >= 0 && currentQ < questions.length && (
-        <div className="flex justify-between items-center text-sm font-semibold bg-gray-50 p-3 rounded-lg">
+        <div className="flex flex-wrap justify-between items-center text-xs sm:text-sm font-semibold bg-gray-50 p-2 sm:p-3 rounded-lg">
           <span className="text-gray-700">
-            Q {currentQ + 1} / {questions.length} • <span className="capitalize">{questions[currentQ].level}</span>
+            Q {currentQ + 1} / {questions.length} •{" "}
+            <span className="capitalize">{questions[currentQ].level}</span>
           </span>
-          <span className="text-red-500 font-bold">{timeLeft}s</span>
+          <span className="text-red-500 font-bold text-sm sm:text-base">{timeLeft}s</span>
         </div>
       )}
 
       {/* Chat area */}
-      <div className="flex-1 overflow-y-auto space-y-3 max-h-[450px] p-3 border rounded-lg bg-gray-50">
+      <div className="flex-1 overflow-y-auto space-y-3 max-h-[50vh] sm:max-h-[450px] p-3 border rounded-lg bg-gray-50 text-sm sm:text-base">
         {chat.length === 0 && !candidate.interviewStarted && (
           <p className="text-center text-gray-500 italic">Interview not started yet...</p>
         )}
         {chat.map((msg, i) => (
           <div
             key={i + String(msg.ts || "")}
-            className={`px-4 py-2 rounded-2xl shadow-sm text-sm max-w-[75%] ${
+            className={`px-3 sm:px-4 py-2 rounded-2xl shadow-sm max-w-[85%] ${
               msg.sender === "bot"
                 ? "bg-gray-200 text-gray-800 self-start"
                 : "bg-blue-600 text-white self-end ml-auto"
@@ -241,13 +263,17 @@ const ChatBox = () => {
         ))}
       </div>
 
-      {loadingQs && <div className="text-center text-gray-500 italic">🤖 Generating interview questions...</div>}
+      {loadingQs && (
+        <div className="text-center text-gray-500 italic text-sm sm:text-base">
+          🤖 Generating interview questions...
+        </div>
+      )}
 
       {/* 🚀 Start Button */}
       {showStartButton && (
-        <div className="flex justify-center mt-4">
+        <div className="flex justify-center mt-2 sm:mt-4">
           <button
-            className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl shadow-md transition"
+            className="bg-green-600 hover:bg-green-700 text-white text-sm sm:text-base px-4 sm:px-6 py-2 sm:py-3 rounded-xl shadow-md transition w-full sm:w-auto"
             onClick={() => {
               dispatch(setInterviewStarted(true));
               startQuestion(0);
@@ -260,9 +286,9 @@ const ChatBox = () => {
 
       {/* 📝 Answer input */}
       {candidate.interviewStarted && currentQ >= 0 && currentQ < questions.length && (
-        <div className="flex gap-3 items-center mt-4">
+        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center mt-4 w-full">
           <input
-            className="flex-1 border p-3 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-400 outline-none"
+            className="flex-1 border p-2 sm:p-3 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-400 outline-none text-sm sm:text-base"
             value={answerText}
             onChange={(e) => setAnswerText(e.target.value)}
             placeholder="Type your answer..."
@@ -274,7 +300,7 @@ const ChatBox = () => {
             }}
           />
           <button
-            className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl shadow-md transition"
+            className="bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-base px-4 sm:px-5 py-2 rounded-xl shadow-md transition w-full sm:w-auto"
             onClick={() => handleSubmit(false)}
           >
             Send

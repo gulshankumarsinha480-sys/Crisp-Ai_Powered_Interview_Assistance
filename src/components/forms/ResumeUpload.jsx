@@ -1,4 +1,3 @@
-// src/components/forms/ResumeUpload.jsx
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,8 +13,13 @@ export default function ResumeUpload({ onExtract }) {
 
   const handleFileChange = (e) => {
     const f = e.target.files[0];
-    if (f && !["application/pdf", 
-               "application/vnd.openxmlformats-officedocument.wordprocessingml.document"].includes(f.type)) {
+    if (
+      f &&
+      ![
+        "application/pdf",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      ].includes(f.type)
+    ) {
       setError("Only PDF and DOCX files are supported.");
       setFile(null);
       return;
@@ -49,7 +53,6 @@ export default function ResumeUpload({ onExtract }) {
       if (!newData.name && nameRef.current) {
         nameRef.current.focus();
       }
-
     } catch (err) {
       setError(err.message || "Failed to parse resume.");
     }
@@ -85,36 +88,60 @@ export default function ResumeUpload({ onExtract }) {
   };
 
   return (
-    <div className="space-y-4">
-      <Input type="file" accept=".pdf,.docx" onChange={handleFileChange} />
-      <Button onClick={handleUpload} disabled={loading}>
-        {loading ? "Processing..." : "Upload Resume"}
+    <div className="w-full max-w-lg mx-auto p-4 sm:p-6 md:p-8 bg-white rounded-lg shadow-sm space-y-4">
+      {/* File Upload */}
+      <Input
+        type="file"
+        accept=".pdf,.docx"
+        onChange={handleFileChange}
+        className="text-sm sm:text-base cursor-pointer"
+      />
+
+      <Button
+        onClick={handleUpload}
+        disabled={loading}
+        className="w-full text-sm sm:text-base py-2 sm:py-3"
+      >
+        {loading ? "Processing..." : "📤 Upload Resume"}
       </Button>
 
-      {error && <p className="text-red-500 text-sm">{error}</p>}
+      {/* Error Message */}
+      {error && (
+        <p className="text-red-500 text-sm sm:text-base text-center">{error}</p>
+      )}
 
+      {/* Extracted Details Form */}
       {(data.name || data.email || data.phone) && (
-        <div className="space-y-2 mt-4">
+        <div className="space-y-3 mt-4">
           <Input
-            placeholder="Name"
+            placeholder="Full Name"
             name="name"
             value={data.name}
             onChange={handleInputChange}
             ref={nameRef}
+            className="text-sm sm:text-base py-2 sm:py-3"
           />
           <Input
-            placeholder="Email"
+            placeholder="Email Address"
             name="email"
             value={data.email}
             onChange={handleInputChange}
+            className="text-sm sm:text-base py-2 sm:py-3"
           />
           <Input
-            placeholder="Phone"
+            placeholder="Phone Number"
             name="phone"
             value={data.phone}
             onChange={handleInputChange}
+            className="text-sm sm:text-base py-2 sm:py-3"
           />
-          <Button onClick={handleConfirm}>Confirm & Continue</Button>
+
+          <Button
+            onClick={handleConfirm}
+            className="w-full text-sm sm:text-base py-2 sm:py-3"
+          >
+            ✅ Confirm & Continue
+          </Button>
         </div>
       )}
     </div>
